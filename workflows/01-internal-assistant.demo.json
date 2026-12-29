@@ -1,0 +1,47 @@
+{
+  "name": "Portfolio Demo - Internal Assistant",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Run demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Synthetic examples only. No external services or personal data.\nconst knowledge = {\n  \"office hours\": \"Support is available Monday to Friday, 9 AM to 5 PM.\",\n  \"reset password\": \"Use the password reset link or contact the help desk.\"\n};\nfunction respond(request) {\n  if (!request.approved) return { status: \"denied\", reply: \"Please request access.\" };\n  const topic = request.message.trim().toLowerCase();\n  if (Object.hasOwn(knowledge, topic)) return { status: \"answered\", reply: knowledge[topic] };\n  return { status: \"escalated\", reply: \"Please contact the help desk.\" };\n}\nconst tests = [\n  { request: { approved: true, message: \"Office hours\" }, expected: \"answered\" },\n  { request: { approved: false, message: \"office hours\" }, expected: \"denied\" },\n  { request: { approved: true, message: \"unknown topic\" }, expected: \"escalated\" }\n];\nreturn tests.map((t) => {\n  const result = respond(t.request);\n  return { json: { ...t, ...result, passed: result.status === t.expected } };\n});"
+      },
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Run synthetic test cases",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Run demo": {
+      "main": [
+        [
+          {
+            "node": "Run synthetic test cases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
