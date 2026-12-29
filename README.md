@@ -58,3 +58,13 @@ This is a standalone portfolio demonstration using fictional data. It contains n
 ## Portfolio materials
 
 A companion case study and screen-recorded demo can be added once they are reviewed and ready for public sharing.
+
+## Visual workflow editions
+
+For a clearer portfolio walkthrough, import these expanded versions instead of the two-node baseline files:
+
+- [Internal assistant — visual edition](workflows/01-internal-assistant.visual.json) (8 nodes)
+- [Registration and approval — visual edition](workflows/02-registration-approval.visual.json) (11 nodes)
+- [Customer assistant — visual edition](workflows/03-customer-assistant.visual.json) (11 nodes)
+
+These versions expose individual decisions and responses using native IF nodes and separate processing stages. All 14 synthetic cases passed in an independent JavaScript graph simulation. The original two-node versions were subsequently reported to pass when imported and run in n8n. The new visual editions still need n8n import and runtime verification. They are deterministic, fictional-data demonstrations, not live AI agents or channel integrations. No credentials are needed. Inspect each terminal response node for `passed: true` and compare the expected status with the returned status.
