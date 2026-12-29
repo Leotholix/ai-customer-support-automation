@@ -1,0 +1,225 @@
+{
+  "name": "Portfolio Visual Demo - Internal Assistant",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000201",
+      "name": "Run portfolio demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{approved:true,message:\"Office hours\",expected:\"answered\"},{approved:false,message:\"office hours\",expected:\"denied\"},{approved:true,message:\"unknown topic\",expected:\"escalated\"}].map(json=>({json}));"
+      },
+      "id": "00000000-0000-4000-8000-000000000202",
+      "name": "Load synthetic employee requests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-9000-000000000203",
+              "leftValue": "={{ $json.approved === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000203",
+      "name": "Access approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const knowledge={\"office hours\":\"Support is available Monday to Friday, 9 AM to 5 PM.\",\"reset password\":\"Use the password reset link or contact the help desk.\"};return $input.all().map(({json},i)=>{const topic=json.message.trim().toLowerCase();return {json:{...json,answer:Object.hasOwn(knowledge,topic)?knowledge[topic]:null},pairedItem:{item:i}}});"
+      },
+      "id": "00000000-0000-4000-8000-000000000204",
+      "name": "Retrieve sample knowledge",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-9000-000000000205",
+              "leftValue": "={{ !!$json.answer }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000205",
+      "name": "Answer available?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({json}, i) => { const status = \"answered\"; return {json: {...json, status, reply: json.answer, passed: status === json.expected}, pairedItem: {item:i}}; });"
+      },
+      "id": "00000000-0000-4000-8000-000000000206",
+      "name": "Knowledge response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -250
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({json}, i) => { const status = \"escalated\"; return {json: {...json, status, reply: \"Please contact the help desk.\", passed: status === json.expected}, pairedItem: {item:i}}; });"
+      },
+      "id": "00000000-0000-4000-8000-000000000207",
+      "name": "Human handoff",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({json}, i) => { const status = \"denied\"; return {json: {...json, status, reply: \"Please request access.\", passed: status === json.expected}, pairedItem: {item:i}}; });"
+      },
+      "id": "00000000-0000-4000-8000-000000000208",
+      "name": "Access denied",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "Run portfolio demo": {
+      "main": [
+        [
+          {
+            "node": "Load synthetic employee requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load synthetic employee requests": {
+      "main": [
+        [
+          {
+            "node": "Access approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Access approved?": {
+      "main": [
+        [
+          {
+            "node": "Retrieve sample knowledge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Access denied",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve sample knowledge": {
+      "main": [
+        [
+          {
+            "node": "Answer available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer available?": {
+      "main": [
+        [
+          {
+            "node": "Knowledge response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Human handoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
