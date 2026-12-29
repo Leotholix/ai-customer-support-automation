@@ -1,0 +1,314 @@
+{
+  "name": "Portfolio Visual Demo - Customer Assistant",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000101",
+      "name": "Run portfolio demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n{message:\"Hello\",expected:\"greeting\"},{message:\"Is DEMO-001 available?\",expected:\"found\"},{message:\"DEMO-999\",expected:\"not_found\"},{message:\"I need a human agent\",expected:\"escalated\"},{message:\"Tell me more\",expected:\"clarify\"}\n].map(json=>({json}));"
+      },
+      "id": "00000000-0000-4000-8000-000000000102",
+      "name": "Load synthetic enquiries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({json},i)=>{const text=json.message.trim().toLowerCase();return {json:{...json,text,sku:text.match(/demo-\\d{3}/i)?.[0]?.toUpperCase()||null},pairedItem:{item:i}}});"
+      },
+      "id": "00000000-0000-4000-8000-000000000103",
+      "name": "Normalize message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-9000-000000000104",
+              "leftValue": "={{ /\\b(agent|human|complaint)\\b/.test($json.text) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000104",
+      "name": "Needs human support?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({json}, i) => { const status = \"escalated\"; return {json: {...json, status, reply: \"A support agent can help with this.\", passed: status === json.expected}, pairedItem: {item:i}}; });"
+      },
+      "id": "00000000-0000-4000-8000-000000000105",
+      "name": "Escalation response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-9000-000000000106",
+              "leftValue": "={{ /^(hi|hello|hey)[!.]?$/.test($json.text) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000106",
+      "name": "Is greeting?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({json}, i) => { const status = \"greeting\"; return {json: {...json, status, reply: \"Hello! How can I help?\", passed: status === json.expected}, pairedItem: {item:i}}; });"
+      },
+      "id": "00000000-0000-4000-8000-000000000107",
+      "name": "Welcome response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-9000-000000000108",
+              "leftValue": "={{ !!$json.sku }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000108",
+      "name": "Has product code?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const catalog={\"DEMO-001\":{name:\"Example Travel Mug\",availability:\"in stock\"},\"DEMO-002\":{name:\"Example Notebook\",availability:\"out of stock\"}};return $input.all().map(({json},i)=>({json:{...json,product:catalog[json.sku]||null},pairedItem:{item:i}}));"
+      },
+      "id": "00000000-0000-4000-8000-000000000109",
+      "name": "Look up fictional product",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({json}, i) => { const status = json.product ? \"found\" : \"not_found\"; return {json: {...json, status, reply: json.product ? json.product.name+\": \"+json.product.availability : \"I could not find that item.\", passed: status === json.expected}, pairedItem: {item:i}}; });"
+      },
+      "id": "00000000-0000-4000-8000-000000000110",
+      "name": "Product response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({json}, i) => { const status = \"clarify\"; return {json: {...json, status, reply: \"Could you share the product code or tell me what you need?\", passed: status === json.expected}, pairedItem: {item:i}}; });"
+      },
+      "id": "00000000-0000-4000-8000-000000000111",
+      "name": "Clarification response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        350
+      ]
+    }
+  ],
+  "connections": {
+    "Run portfolio demo": {
+      "main": [
+        [
+          {
+            "node": "Load synthetic enquiries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load synthetic enquiries": {
+      "main": [
+        [
+          {
+            "node": "Normalize message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize message": {
+      "main": [
+        [
+          {
+            "node": "Needs human support?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs human support?": {
+      "main": [
+        [
+          {
+            "node": "Escalation response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is greeting?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is greeting?": {
+      "main": [
+        [
+          {
+            "node": "Welcome response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Has product code?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has product code?": {
+      "main": [
+        [
+          {
+            "node": "Look up fictional product",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Clarification response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Look up fictional product": {
+      "main": [
+        [
+          {
+            "node": "Product response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
