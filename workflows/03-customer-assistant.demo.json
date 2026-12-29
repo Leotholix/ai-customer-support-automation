@@ -1,0 +1,47 @@
+{
+  "name": "Portfolio Demo - Customer Assistant",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000021",
+      "name": "Run demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Fictional product catalog and deterministic support routing.\nconst catalog = { \"DEMO-001\": { name: \"Example Travel Mug\", availability: \"in stock\" }, \"DEMO-002\": { name: \"Example Notebook\", availability: \"out of stock\" } };\nfunction route(request) {\n  const message = request.message.trim().toLowerCase();\n  if (/\\b(agent|human|complaint)\\b/.test(message)) return { status: \"escalated\", reply: \"A support agent can help with this.\" };\n  if (/^(hi|hello|hey)[!.]?$/.test(message)) return { status: \"greeting\", reply: \"Hello! How can I help?\" };\n  const sku = message.match(/demo-\\d{3}/i)?.[0]?.toUpperCase();\n  if (sku && Object.hasOwn(catalog, sku)) return { status: \"found\", reply: catalog[sku].name + \": \" + catalog[sku].availability };\n  if (sku) return { status: \"not_found\", reply: \"I could not find that item.\" };\n  return { status: \"clarify\", reply: \"Could you share the product code or tell me what you need?\" };\n}\nconst cases = [\n  { message: \"Hello\", expected: \"greeting\" },\n  { message: \"Is DEMO-001 available?\", expected: \"found\" },\n  { message: \"DEMO-999\", expected: \"not_found\" },\n  { message: \"I need a human agent\", expected: \"escalated\" },\n  { message: \"Tell me more\", expected: \"clarify\" }\n];\nreturn cases.map(t => { const result = route(t); return { json: { ...t, ...result, passed: result.status === t.expected } }; });"
+      },
+      "id": "00000000-0000-4000-8000-000000000022",
+      "name": "Run synthetic test cases",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Run demo": {
+      "main": [
+        [
+          {
+            "node": "Run synthetic test cases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
