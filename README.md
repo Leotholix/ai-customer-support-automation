@@ -2,69 +2,101 @@
 
 **Portfolio project | Olayinka Taiwo Hassan**
 
-A small, independent demonstration of how customer enquiries, internal support requests and access approval can be automated with n8n.
+An independent n8n demonstration of customer enquiry routing, employee assistance and access approval, using fictional data and no paid services.
+
+## Explore the visual workflows
+
+These are the recommended editions for viewing and importing the complete **public demonstration** workflows.
+
+| Workflow | Nodes | Example checks | Importable JSON |
+| --- | ---: | ---: | --- |
+| Internal assistant | 8 | 3 | [View / download](workflows/01-internal-assistant.visual.json) |
+| Registration and approval | 11 | 6 | [View / download](workflows/02-registration-approval.visual.json) |
+| Customer assistant | 11 | 5 | [View / download](workflows/03-customer-assistant.visual.json) |
+| Total | 30 | 14 | |
+
+### View the decision paths without installing n8n
+
+```mermaid
+flowchart TD
+  A[Run demo] --> B[Load sample enquiries]
+  B --> C[Normalize message]
+  C --> D{Needs human support?}
+  D -->|Yes| E[Escalation response]
+  D -->|No| F{Is greeting?}
+  F -->|Yes| G[Welcome response]
+  F -->|No| H{Has product code?}
+  H -->|Yes| I[Look up fictional product]
+  I --> J[Product response]
+  H -->|No| K[Clarification response]
+```
+
+<details>
+<summary>Internal assistant and access approval diagrams</summary>
+
+```mermaid
+flowchart TD
+  A[Run demo] --> B[Load sample employee requests]
+  B --> C{Access approved?}
+  C -->|No| D[Access denied]
+  C -->|Yes| E[Retrieve sample knowledge]
+  E --> F{Answer available?}
+  F -->|Yes| G[Knowledge response]
+  F -->|No| H[Human handoff]
+```
+
+```mermaid
+flowchart TD
+  A[Run demo] --> B[Load sample access requests]
+  B --> C{Registration request?}
+  C -->|Yes| D{Valid fictional email?}
+  D -->|Yes| E[Pending approval]
+  D -->|No| F[Invalid email]
+  C -->|No| G{Authorized reviewer?}
+  G -->|No| H[Forbidden action]
+  G -->|Yes| I{Pending registration?}
+  I -->|No| J[Invalid state]
+  I -->|Yes| K[Apply review decision]
+```
+
+</details>
+
+## Run the visual editions locally
+
+1. Open a visual workflow JSON link above and select **Download raw file**.
+2. In a local n8n instance, create a new workflow and select **Import from File** from the editor menu.
+3. Import the downloaded JSON and execute the workflow.
+4. Inspect each terminal response node and compare the returned status with the expected status; the test cases should show `passed: true`.
+
+No credentials are required. The visual editions passed all 14 synthetic cases in an independent JavaScript graph simulation; import and execution of these expanded editions in n8n remain to be verified.
 
 ## What this project demonstrates
 
-- Customer enquiry routing, fictional product lookup and human handoff.
-- Internal support with a simple access gate and a small knowledge base.
-- Registration and approval rules, including checks for unauthorized approval attempts.
-- Repeatable synthetic tests for expected responses and edge cases.
+- Customer enquiry routing, sample product lookup, clarification and escalation responses.
+- Internal support with a simulated access gate and knowledge lookup.
+- Registration and approval rules, including unauthorized approval attempts.
+- Repeatable synthetic checks and visible decision paths.
 
-The examples run locally without API keys or paid services.
+The workflows run independently and do not share persistent state.
 
-## Architecture
+## Technologies and scope
 
-```mermaid
-flowchart LR
-    A[Customer request] --> B[Customer assistant]
-    B --> C[Sample catalog]
-    B --> D[Response or human handoff]
-    E[Employee request] --> F{Approved?}
-    G[Registration] --> H[Approval rules]
-    H -. planned shared registry .-> F
-    F -->|Yes| I[Internal assistant]
-    F -->|No| J[Request access]
-    I --> K[Sample knowledge base]
-```
+**Included:** n8n, native conditional nodes, JavaScript demonstration logic, JSON and fictional test cases.
 
-This diagram describes the conceptual architecture. The three included workflows run independently; they do not share persistent state.
+**Possible extensions:** LLM integration, PostgreSQL, authenticated messaging APIs, session memory and persistent audit logs. These integrations are not included in the public demo.
 
-## Try the demos
+This is not a production deployment or live AI chatbot. Sample authorization flags are simulated, not trusted authentication. No original employer workflows, confidential data, credentials or internal endpoints are included.
 
-| Workflow | What it covers | Synthetic checks |
-| --- | --- | --- |
-| [Internal assistant](workflows/01-internal-assistant.demo.json) | Access, knowledge lookup, fallback | 3 |
-| [Registration and approval](workflows/02-registration-approval.demo.json) | Email validation, approval and rejection | 6 |
-| [Customer assistant](workflows/03-customer-assistant.demo.json) | Greetings, lookup, clarification and escalation | 5 |
+## Additional material
 
-1. Open a local n8n instance.
-2. Download one of the workflow JSON files and import it into n8n.
-3. Open the imported workflow and click **Execute workflow**.
-4. Inspect the output of the Code node. Each example should return `passed: true`.
+- [Architecture and limitations](docs/ARCHITECTURE.md) (original baseline documentation)
+- [Video recording guide](docs/DEMO-VIDEO.md)
+- Case study and demonstration video: see the author's portfolio as available.
 
-The embedded JavaScript was executed independently against all 14 included test cases, and all passed. Import and execution in an actual n8n instance have not yet been verified.
+## Original logic-test baselines
 
-## Technologies
+The earlier two-node versions are retained for regression checks, not as the recommended visual walkthrough. All 14 embedded logic checks passed independently; the author also reported successful execution of the three baseline files in n8n.
 
-**Included:** n8n workflow definitions, JavaScript-based demonstration logic, JSON and synthetic test cases.
-
-**Possible extensions:** conversational AI using an LLM, a PostgreSQL knowledge store, authenticated messaging APIs, session memory and persistent audit logs. These integrations are not included in this public demo. See [architecture and limitations](docs/ARCHITECTURE.md).
-
-## Scope and privacy
-
-This is a standalone portfolio demonstration using fictional data. It contains no employer workflows, real customer information, credentials, internal endpoints or proprietary content. It is not a production-ready chatbot. The sample access and approval flags are simulated, not trusted authentication.
-
-## Portfolio materials
-
-A companion case study and screen-recorded demo can be added once they are reviewed and ready for public sharing.
-
-## Visual workflow editions
-
-For a clearer portfolio walkthrough, import these expanded versions instead of the two-node baseline files:
-
-- [Internal assistant — visual edition](workflows/01-internal-assistant.visual.json) (8 nodes)
-- [Registration and approval — visual edition](workflows/02-registration-approval.visual.json) (11 nodes)
-- [Customer assistant — visual edition](workflows/03-customer-assistant.visual.json) (11 nodes)
-
-These versions expose individual decisions and responses using native IF nodes and separate processing stages. All 14 synthetic cases passed in an independent JavaScript graph simulation. The original two-node versions were subsequently reported to pass when imported and run in n8n. The new visual editions still need n8n import and runtime verification. They are deterministic, fictional-data demonstrations, not live AI agents or channel integrations. No credentials are needed. Inspect each terminal response node for `passed: true` and compare the expected status with the returned status.
+- [Internal assistant baseline](workflows/01-internal-assistant.demo.json)
+- [Registration and approval baseline](workflows/02-registration-approval.demo.json)
+- [Customer assistant baseline](workflows/03-customer-assistant.demo.json)
