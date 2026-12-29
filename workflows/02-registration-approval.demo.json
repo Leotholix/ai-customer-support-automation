@@ -1,0 +1,47 @@
+{
+  "name": "Portfolio Demo - Access Approval",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000011",
+      "name": "Run demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Simulates approval decisions; this is not a production identity system.\nfunction decide(request) {\n  if (request.action === \"register\") {\n    const valid = /^[^@\\s]+@example\\.com$/i.test(request.email || \"\");\n    return valid ? \"pending\" : \"invalid_email\";\n  }\n  if (!request.actorIsAdmin) return \"forbidden\";\n  if (request.currentStatus !== \"pending\") return \"invalid_state\";\n  if (request.action === \"approve\") return \"approved\";\n  if (request.action === \"reject\") return \"rejected\";\n  return \"invalid_action\";\n}\nconst cases = [\n  { request: { action: \"register\", email: \"demo@example.com\" }, expected: \"pending\" },\n  { request: { action: \"register\", email: \"demo@example.org\" }, expected: \"invalid_email\" },\n  { request: { action: \"approve\", actorIsAdmin: false, currentStatus: \"pending\" }, expected: \"forbidden\" },\n  { request: { action: \"approve\", actorIsAdmin: true, currentStatus: \"pending\" }, expected: \"approved\" },\n  { request: { action: \"reject\", actorIsAdmin: true, currentStatus: \"pending\" }, expected: \"rejected\" },\n  { request: { action: \"approve\", actorIsAdmin: true, currentStatus: \"approved\" }, expected: \"invalid_state\" }\n];\nreturn cases.map(t => { const actual = decide(t.request); return { json: { ...t, actual, passed: actual === t.expected } }; });"
+      },
+      "id": "00000000-0000-4000-8000-000000000012",
+      "name": "Run synthetic test cases",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Run demo": {
+      "main": [
+        [
+          {
+            "node": "Run synthetic test cases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
