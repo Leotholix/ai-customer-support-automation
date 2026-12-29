@@ -1,0 +1,331 @@
+{
+  "name": "Portfolio Visual Demo - Registration and Approval",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000301",
+      "name": "Run portfolio demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{action:\"register\",email:\"demo@example.com\",expected:\"pending\"},{action:\"register\",email:\"demo@example.org\",expected:\"invalid_email\"},{action:\"approve\",actorIsAdmin:false,currentStatus:\"pending\",expected:\"forbidden\"},{action:\"approve\",actorIsAdmin:true,currentStatus:\"pending\",expected:\"approved\"},{action:\"reject\",actorIsAdmin:true,currentStatus:\"pending\",expected:\"rejected\"},{action:\"approve\",actorIsAdmin:true,currentStatus:\"approved\",expected:\"invalid_state\"}].map(json=>({json}));"
+      },
+      "id": "00000000-0000-4000-8000-000000000302",
+      "name": "Load synthetic access requests",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-9000-000000000303",
+              "leftValue": "={{ $json.action === 'register' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000303",
+      "name": "Registration request?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-9000-000000000304",
+              "leftValue": "={{ /^[^@\\s]+@example\\.com$/i.test($json.email || '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000304",
+      "name": "Valid fictional email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({json}, i) => { const status = \"pending\"; return {json: {...json, status, reply: \"Registration pending review.\", passed: status === json.expected}, pairedItem: {item:i}}; });"
+      },
+      "id": "00000000-0000-4000-8000-000000000305",
+      "name": "Pending approval",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({json}, i) => { const status = \"invalid_email\"; return {json: {...json, status, reply: \"Use an example.com email.\", passed: status === json.expected}, pairedItem: {item:i}}; });"
+      },
+      "id": "00000000-0000-4000-8000-000000000306",
+      "name": "Invalid email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-9000-000000000307",
+              "leftValue": "={{ $json.actorIsAdmin === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000307",
+      "name": "Authorized reviewer?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({json}, i) => { const status = \"forbidden\"; return {json: {...json, status, reply: \"Reviewer authorization required.\", passed: status === json.expected}, pairedItem: {item:i}}; });"
+      },
+      "id": "00000000-0000-4000-8000-000000000308",
+      "name": "Forbidden action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "00000000-0000-4000-9000-000000000309",
+              "leftValue": "={{ $json.currentStatus === 'pending' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000309",
+      "name": "Pending registration?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({json}, i) => { const status = \"invalid_state\"; return {json: {...json, status, reply: \"Only pending requests may be reviewed.\", passed: status === json.expected}, pairedItem: {item:i}}; });"
+      },
+      "id": "00000000-0000-4000-8000-000000000310",
+      "name": "Invalid state",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        250
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(({json}, i) => { const status = json.action === \"approve\" ? \"approved\" : json.action === \"reject\" ? \"rejected\" : \"invalid_action\"; return {json: {...json, status, reply: \"Review processed (simulation).\", passed: status === json.expected}, pairedItem: {item:i}}; });"
+      },
+      "id": "00000000-0000-4000-8000-000000000311",
+      "name": "Apply review decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Run portfolio demo": {
+      "main": [
+        [
+          {
+            "node": "Load synthetic access requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load synthetic access requests": {
+      "main": [
+        [
+          {
+            "node": "Registration request?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registration request?": {
+      "main": [
+        [
+          {
+            "node": "Valid fictional email?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Authorized reviewer?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid fictional email?": {
+      "main": [
+        [
+          {
+            "node": "Pending approval",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Authorized reviewer?": {
+      "main": [
+        [
+          {
+            "node": "Pending registration?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Forbidden action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pending registration?": {
+      "main": [
+        [
+          {
+            "node": "Apply review decision",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Invalid state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
